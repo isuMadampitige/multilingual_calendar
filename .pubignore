@@ -1,0 +1,12 @@
+# Exclude local IDE, build, and non-package artifacts from pub.dev uploads
+.dart_tool/
+.idea/
+.metadata
+*.iml
+/android/
+/build/
+/coverage/
+example/.dart_tool/
+example/.idea/
+example/build/
+example/*.iml
