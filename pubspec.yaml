@@ -1,5 +1,5 @@
 name: multilingual_calendar
-description: Zero-dependency Flutter calendar with RTL, numerals, and 11 locales: English, Sinhala, Tamil, Arabic, Hindi, Urdu, Persian, Bengali, Spanish, French, and Japanese.
+description: Zero-dependency Flutter calendar with RTL, numerals, and 11 locales- English, Sinhala, Tamil, Arabic, Hindi, Urdu, Persian, Bengali, Spanish, French, and Japanese.
 version: 0.0.2
 repository: https://github.com/isuMadampitige/multilingual_calendar
 issue_tracker: https://github.com/isuMadampitige/multilingual_calendar/issues
