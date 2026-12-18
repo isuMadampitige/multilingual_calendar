@@ -1,9 +1,9 @@
 name: multilingual_calendar
 description: A lightweight, zero-dependency Flutter calendar widget with multi-language support (English, Sinhala, Tamil, Arabic), RTL layout, localized numerals, and event markers.
 version: 0.0.1
-# Uncomment and replace with your actual GitHub repository URL before publishing:
-# repository: https://github.com/<your-username>/multilingual_calendar
-# issue_tracker: https://github.com/<your-username>/multilingual_calendar/issues
+Uncomment and replace with your actual GitHub repository URL before publishing:
+repository: https://github.com/isuMadampitige/multilingual_calendar
+issue_tracker: https://github.com/isuMadampitige/multilingual_calendar/issues
 
 environment:
   sdk: ">=3.0.0 <4.0.0"
