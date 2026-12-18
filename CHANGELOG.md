@@ -1,3 +1,8 @@
+## 0.0.2
+
+- Updated package description to list all 11 built-in locales.
+- Added GitHub `repository` and `issue_tracker` links to `pubspec.yaml`.
+
 ## 0.0.1
 
 - Initial release of `multilingual_calendar`.

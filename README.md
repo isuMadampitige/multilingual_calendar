@@ -35,7 +35,7 @@ Add `multilingual_calendar` to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  multilingual_calendar: ^0.0.1
+  multilingual_calendar: ^0.0.2
 ```
 
 ## Quick Start
