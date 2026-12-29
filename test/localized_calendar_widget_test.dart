@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:multilingual_calendar/locales.dart';
 import 'package:multilingual_calendar/multilingual_calendar.dart';
 
 void main() {
@@ -284,6 +285,50 @@ void main() {
 
       expect(find.text('March 2027'), findsOneWidget);
       expect(changedMonth, DateTime(2027, 3, 1));
+    });
+
+    testWidgets('switches week start for en_US (Sun) vs en_GB (Mon)',
+        (tester) async {
+      await tester.pumpWidget(
+        wrap(
+          LocalizedCalendar(
+            locale: 'en_US',
+            initialFocusedMonth: DateTime(2026, 12, 1),
+          ),
+        ),
+      );
+
+      final usSunX = tester.getTopLeft(find.text('Sun')).dx;
+      final usMonX = tester.getTopLeft(find.text('Mon')).dx;
+      expect(usSunX, lessThan(usMonX));
+
+      await tester.pumpWidget(
+        wrap(
+          LocalizedCalendar(
+            locale: 'en_GB',
+            initialFocusedMonth: DateTime(2026, 12, 1),
+          ),
+        ),
+      );
+
+      final gbMonX = tester.getTopLeft(find.text('Mon')).dx;
+      final gbSunX = tester.getTopLeft(find.text('Sun')).dx;
+      expect(gbMonX, lessThan(gbSunX));
+    });
+
+    testWidgets('renders tree-shakable extra locale directly via localeData',
+        (tester) async {
+      await tester.pumpWidget(
+        wrap(
+          LocalizedCalendar(
+            localeData: CalendarExtraLocales.de,
+            initialFocusedMonth: DateTime(2026, 12, 1),
+          ),
+        ),
+      );
+
+      expect(find.text('Dezember 2026'), findsOneWidget);
+      expect(find.text('Mo'), findsOneWidget);
     });
   });
 }

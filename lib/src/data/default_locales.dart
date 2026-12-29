@@ -585,17 +585,162 @@ class CalendarLocales {
 
   static final Map<String, CalendarLocaleData> _custom = {};
 
+  /// Territory (ISO 3166-1 alpha-2, lowercase) to CLDR first day of week.
+  ///
+  /// Used by [resolve] when a locale tag includes a region subtag (e.g.
+  /// `'en_US'` -> Sunday, `'en_GB'` -> Monday, `'ar_SA'` -> Sunday,
+  /// `'ar_AE'` -> Saturday) without duplicating full locale tables.
+  static const Map<String, int> _territoryFirstDayOfWeek = {
+    // Sunday-start territories
+    'ar': DateTime.sunday,
+    'bd': DateTime.sunday,
+    'br': DateTime.sunday,
+    'bw': DateTime.sunday,
+    'ca': DateTime.sunday,
+    'cn': DateTime.sunday,
+    'co': DateTime.sunday,
+    'do': DateTime.sunday,
+    'et': DateTime.sunday,
+    'gt': DateTime.sunday,
+    'hk': DateTime.sunday,
+    'hn': DateTime.sunday,
+    'id': DateTime.sunday,
+    'il': DateTime.sunday,
+    'in': DateTime.sunday,
+    'jm': DateTime.sunday,
+    'jp': DateTime.sunday,
+    'ke': DateTime.sunday,
+    'kh': DateTime.sunday,
+    'kr': DateTime.sunday,
+    'la': DateTime.sunday,
+    'mm': DateTime.sunday,
+    'mo': DateTime.sunday,
+    'mt': DateTime.sunday,
+    'mx': DateTime.sunday,
+    'ni': DateTime.sunday,
+    'np': DateTime.sunday,
+    'pa': DateTime.sunday,
+    'pe': DateTime.sunday,
+    'ph': DateTime.sunday,
+    'pk': DateTime.sunday,
+    'pr': DateTime.sunday,
+    'pt': DateTime.sunday,
+    'py': DateTime.sunday,
+    'sa': DateTime.sunday,
+    'sg': DateTime.sunday,
+    'sv': DateTime.sunday,
+    'th': DateTime.sunday,
+    'tt': DateTime.sunday,
+    'tw': DateTime.sunday,
+    'us': DateTime.sunday,
+    've': DateTime.sunday,
+    'ye': DateTime.sunday,
+    'za': DateTime.sunday,
+    'zw': DateTime.sunday,
+    // Saturday-start territories
+    'ae': DateTime.saturday,
+    'af': DateTime.saturday,
+    'bh': DateTime.saturday,
+    'dj': DateTime.saturday,
+    'dz': DateTime.saturday,
+    'eg': DateTime.saturday,
+    'iq': DateTime.saturday,
+    'ir': DateTime.saturday,
+    'jo': DateTime.saturday,
+    'kw': DateTime.saturday,
+    'ly': DateTime.saturday,
+    'om': DateTime.saturday,
+    'qa': DateTime.saturday,
+    'sd': DateTime.saturday,
+    'sy': DateTime.saturday,
+    // Monday-start territories
+    'at': DateTime.monday,
+    'au': DateTime.monday,
+    'be': DateTime.monday,
+    'bg': DateTime.monday,
+    'by': DateTime.monday,
+    'ch': DateTime.monday,
+    'cl': DateTime.monday,
+    'cr': DateTime.monday,
+    'cz': DateTime.monday,
+    'de': DateTime.monday,
+    'dk': DateTime.monday,
+    'ec': DateTime.monday,
+    'ee': DateTime.monday,
+    'es': DateTime.monday,
+    'fi': DateTime.monday,
+    'fr': DateTime.monday,
+    'gb': DateTime.monday,
+    'gh': DateTime.monday,
+    'gr': DateTime.monday,
+    'hr': DateTime.monday,
+    'hu': DateTime.monday,
+    'ie': DateTime.monday,
+    'is': DateTime.monday,
+    'it': DateTime.monday,
+    'lb': DateTime.monday,
+    'lk': DateTime.monday,
+    'lt': DateTime.monday,
+    'lv': DateTime.monday,
+    'ma': DateTime.monday,
+    'my': DateTime.monday,
+    'ng': DateTime.monday,
+    'nl': DateTime.monday,
+    'no': DateTime.monday,
+    'nz': DateTime.monday,
+    'pl': DateTime.monday,
+    'ro': DateTime.monday,
+    'rs': DateTime.monday,
+    'ru': DateTime.monday,
+    'se': DateTime.monday,
+    'si': DateTime.monday,
+    'sk': DateTime.monday,
+    'tn': DateTime.monday,
+    'tr': DateTime.monday,
+    'ua': DateTime.monday,
+    'uy': DateTime.monday,
+    'vn': DateTime.monday,
+  };
+
   /// Normalizes a locale tag such as `'si-LK'` or `'SI_lk'` into lowercase
   /// underscore form (`'si_lk'`).
   static String _normalizeCode(String code) {
     return code.trim().replaceAll('-', '_').toLowerCase();
   }
 
+  /// Extracts a 2-letter territory subtag (e.g. `'us'` from `'en_us'` or
+  /// `'cn'` from `'zh_hans_cn'`), or `null` if none is present.
+  static String? _extractTerritory(String normalized) {
+    final parts = normalized.split('_');
+    for (var i = 1; i < parts.length; i++) {
+      final part = parts[i];
+      if (part.length == 2 && _isAsciiLetters(part)) {
+        return part;
+      }
+    }
+    return null;
+  }
+
+  static bool _isAsciiLetters(String value) {
+    for (var i = 0; i < value.length; i++) {
+      final code = value.codeUnitAt(i);
+      if (code < 97 || code > 122) return false;
+    }
+    return value.isNotEmpty;
+  }
+
+  /// Returns the default first day of the week (`DateTime.monday`..`DateTime.sunday`)
+  /// for a 2-letter ISO 3166-1 territory code such as `'US'`, `'GB'`, or `'AE'`,
+  /// or `null` if the territory is not in the built-in table.
+  static int? firstDayOfWeekForTerritory(String territoryCode) {
+    return _territoryFirstDayOfWeek[territoryCode.trim().toLowerCase()];
+  }
+
   /// Registers or overrides a locale in the global registry.
   ///
   /// Example:
   /// ```dart
-  /// CalendarLocales.register('fr', myFrenchLocaleData);
+  /// CalendarLocales.register('de', CalendarExtraLocales.de);
   /// ```
   static void register(String localeCode, CalendarLocaleData data) {
     _custom[_normalizeCode(localeCode)] = data;
@@ -619,11 +764,15 @@ class CalendarLocales {
   /// to a [CalendarLocaleData].
   ///
   /// Resolution order:
-  /// 1. Exact match in custom registry
+  /// 1. Exact match in custom registry (returned as-is, preserving custom week start)
   /// 2. Exact match in built-in locales
-  /// 3. Language-only prefix (e.g. `'si'` from `'si_LK'`) in custom registry
+  /// 3. Language-only prefix (e.g. `'en'` from `'en_US'`) in custom registry
   /// 4. Language-only prefix in built-in locales
   /// 5. Fallback to [CalendarLocales.en]
+  ///
+  /// When resolved via steps 3–5 and [localeCode] includes a recognized region
+  /// subtag (such as `'en_US'` or `'fr_CA'`), [CalendarLocaleData.defaultFirstDayOfWeek]
+  /// is automatically adjusted to match that territory's week start.
   static CalendarLocaleData resolve(String localeCode) {
     final normalized = _normalizeCode(localeCode);
     if (normalized.isEmpty) return en;
@@ -632,9 +781,18 @@ class CalendarLocales {
     if (_builtIn.containsKey(normalized)) return _builtIn[normalized]!;
 
     final languageCode = normalized.split('_').first;
-    if (_custom.containsKey(languageCode)) return _custom[languageCode]!;
-    if (_builtIn.containsKey(languageCode)) return _builtIn[languageCode]!;
+    final CalendarLocaleData base =
+        _custom[languageCode] ?? _builtIn[languageCode] ?? en;
 
-    return en;
+    final territory = _extractTerritory(normalized);
+    if (territory != null) {
+      final territoryFirstDay = _territoryFirstDayOfWeek[territory];
+      if (territoryFirstDay != null &&
+          territoryFirstDay != base.defaultFirstDayOfWeek) {
+        return base.copyWith(defaultFirstDayOfWeek: territoryFirstDay);
+      }
+    }
+
+    return base;
   }
 }
